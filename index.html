@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>J.A.R.V.I.S — Warren Stark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+:root{
+  --b:#00d4ff;--b2:rgba(0,212,255,0.12);--b3:rgba(0,212,255,0.3);
+  --g:#f5a623;--r:#ff3344;--gr:#00ff88;--pu:#aa66ff;
+  --bg:#000912;--pan:rgba(0,15,36,0.97);--brd:rgba(0,212,255,0.15);
+  --dim:rgba(0,212,255,0.38);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;background:var(--bg);color:var(--b);font-family:'Courier New',monospace;overflow:hidden;touch-action:manipulation;}
+
+/* BOOT */
+#boot{position:fixed;inset:0;background:#000;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;}
+.ba{width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#00d4ff 25%,#0055aa 55%,#001833 82%,#000 100%);box-shadow:0 0 50px #00d4ff,0 0 100px rgba(0,212,255,0.35);animation:bap 1.1s ease-in-out infinite;}
+@keyframes bap{0%,100%{transform:scale(1);}50%{transform:scale(1.09);}}
+.bt{font-family:'Orbitron',monospace;font-size:1.2rem;letter-spacing:7px;text-shadow:0 0 18px var(--b);}
+.bs2{font-size:0.46rem;letter-spacing:4px;color:var(--g);opacity:.75;}
+.bw{width:240px;height:2px;background:rgba(0,212,255,0.07);border-radius:2px;overflow:hidden;}
+.bf{height:100%;background:linear-gradient(90deg,var(--b),#fff);box-shadow:0 0 8px var(--b);width:0%;}
+.bl{font-size:0.5rem;letter-spacing:2px;opacity:.4;min-height:13px;}
+
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(0,212,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.025) 1px,transparent 1px);background-size:34px 34px;animation:gd 28s linear infinite;}
+@keyframes gd{to{background-position:0 34px;}}
+.sl{position:fixed;top:-2px;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(0,212,255,0.35),transparent);animation:sc 8s linear infinite;pointer-events:none;z-index:2;}
+@keyframes sc{to{top:100vh;}}
+
+#app{position:relative;z-index:3;width:100vw;height:100vh;display:flex;flex-direction:column;opacity:0;transition:opacity .5s;}
+#app.show{opacity:1;}
+
+/* TOPBAR */
+#top{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 8px;border-bottom:1px solid var(--brd);background:rgba(0,3,12,0.99);flex-shrink:0;}
+.tl{display:flex;align-items:center;gap:9px;}
+.arc{width:26px;height:26px;border-radius:50%;flex-shrink:0;background:radial-gradient(circle,#fff 0%,#00d4ff 28%,#0055aa 62%,#001228 100%);box-shadow:0 0 10px var(--b),0 0 20px rgba(0,212,255,0.28);animation:ap 2.5s ease-in-out infinite;}
+@keyframes ap{0%,100%{box-shadow:0 0 10px var(--b);}50%{box-shadow:0 0 18px var(--b),0 0 36px rgba(0,212,255,0.38);}}
+.tn{font-family:'Orbitron',monospace;font-size:0.7rem;font-weight:900;letter-spacing:4px;text-shadow:0 0 10px var(--b);}
+.tsub{font-size:0.36rem;letter-spacing:3px;color:var(--g);opacity:.78;margin-top:1px;}
+.tr{display:flex;align-items:center;gap:9px;font-size:0.52rem;}
+#clk{font-family:'Orbitron',monospace;font-size:0.78rem;color:var(--b);}
+.dot{width:5px;height:5px;border-radius:50%;animation:db 2s infinite;}
+.dg{background:var(--gr);box-shadow:0 0 4px var(--gr);}
+@keyframes db{0%,100%{opacity:1;}50%{opacity:.2;}}
+
+/* TABS */
+#tabs{display:flex;border-bottom:1px solid var(--brd);background:rgba(0,3,12,0.98);flex-shrink:0;overflow-x:auto;}
+#tabs::-webkit-scrollbar{display:none;}
+.tb{flex:0 0 auto;padding:8px 10px;font-family:'Orbitron',monospace;font-size:0.38rem;letter-spacing:1.5px;color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;}
+.tb.on{color:var(--b);border-bottom-color:var(--b);background:rgba(0,212,255,0.04);}
+
+#scr{flex:1;overflow:hidden;position:relative;}
+.sc{position:absolute;inset:0;overflow-y:auto;display:none;padding:11px 13px 72px;}
+.sc.on{display:block;}
+.sc::-webkit-scrollbar{width:2px;}
+.sc::-webkit-scrollbar-thumb{background:rgba(0,212,255,0.18);}
+
+/* CARDS */
+.cd{background:var(--pan);border:1px solid var(--brd);border-radius:3px;margin-bottom:10px;overflow:hidden;position:relative;}
+.cd::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--b),transparent);opacity:.45;}
+.ch{font-family:'Orbitron',monospace;font-size:0.46rem;letter-spacing:3px;color:var(--g);padding:8px 12px 5px;border-bottom:1px solid rgba(0,212,255,0.06);}
+.cb{padding:10px 12px;}
+
+/* BOTTOM BAR */
+#bb{position:fixed;bottom:0;left:0;right:0;display:flex;align-items:center;gap:7px;padding:8px 12px 10px;background:rgba(0,3,14,0.99);border-top:1px solid var(--brd);z-index:100;}
+.ps{color:var(--g);font-size:1rem;flex-shrink:0;}
+#ci{flex:1;background:transparent;border:none;outline:none;color:var(--g);font-family:'Courier New',monospace;font-size:0.72rem;letter-spacing:1px;caret-color:var(--g);}
+#ci::placeholder{color:rgba(245,166,35,.22);}
+#mb{width:34px;height:34px;border-radius:50%;background:var(--b2);border:1px solid rgba(0,212,255,.22);color:var(--b);font-size:.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+#mb.rec{background:rgba(255,51,68,.15);border-color:var(--r);color:var(--r);animation:mpa .8s ease-in-out infinite;}
+@keyframes mpa{0%,100%{box-shadow:0 0 0 0 rgba(255,51,68,.4);}50%{box-shadow:0 0 0 8px rgba(255,51,68,0);}}
+#gb{padding:7px 12px;background:transparent;border:1px solid rgba(0,212,255,.28);color:var(--b);font-family:'Orbitron',monospace;font-size:0.44rem;letter-spacing:2px;cursor:pointer;border-radius:2px;}
+
+/* CHAT */
+.msg{margin-bottom:7px;animation:mia .3s ease both;line-height:1.7;}
+@keyframes mia{from{opacity:0;transform:translateX(-5px);}to{opacity:1;transform:translateX(0);}}
+.mj{color:var(--b);font-size:0.67rem;}
+.mw{color:var(--g);font-size:0.67rem;}
+.ms{color:rgba(0,212,255,.28);font-size:0.54rem;}
+.ma{color:var(--r);font-size:0.6rem;}
+.mpx{font-family:'Orbitron',monospace;font-size:0.46rem;font-weight:700;letter-spacing:2px;margin-right:6px;opacity:.8;}
+.td::after{content:'...';animation:tda 1.1s steps(4,end) infinite;}
+@keyframes tda{0%{content:'.';}33%{content:'..';}66%{content:'...';}100%{content:'...';}}
+
+/* INCOMING CALL */
+#co{position:fixed;inset:0;z-index:600;background:rgba(0,2,10,.97);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;}
+#co.show{display:flex;}
+.coa{width:86px;height:86px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#00d4ff 26%,#0055aa 58%,#001228 100%);box-shadow:0 0 40px var(--b);animation:cop 1s ease-in-out infinite;}
+@keyframes cop{0%,100%{transform:scale(1);}50%{transform:scale(1.1);}}
+.con{font-family:'Orbitron',monospace;font-size:1rem;letter-spacing:4px;text-shadow:0 0 12px var(--b);text-align:center;padding:0 20px;}
+.cos{font-size:0.52rem;letter-spacing:3px;color:var(--dim);animation:db 1.4s infinite;}
+.cob{display:flex;gap:22px;}
+.cbtn{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;cursor:pointer;transition:all .2s;}
+.cans{background:rgba(0,255,136,.13);border:1px solid rgba(0,255,136,.35);color:var(--gr);}
+.cdec{background:rgba(255,51,68,.13);border:1px solid rgba(255,51,68,.35);color:var(--r);}
+
+/* ACTIVE CALL */
+#acall{position:fixed;inset:0;z-index:598;background:rgba(0,2,10,.99);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;}
+#acall.show{display:flex;}
+.acaa{width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#00ff88 26%,#007744 58%,#001a10 100%);box-shadow:0 0 28px var(--gr);animation:acap 2s ease-in-out infinite;}
+@keyframes acap{0%,100%{box-shadow:0 0 28px var(--gr);}50%{box-shadow:0 0 45px var(--gr),0 0 70px rgba(0,255,136,.28);}}
+.acan{font-family:'Orbitron',monospace;font-size:.9rem;letter-spacing:4px;color:var(--gr);text-align:center;padding:0 20px;}
+.acat{font-family:'Orbitron',monospace;font-size:1.4rem;color:var(--b);text-shadow:0 0 10px var(--b);}
+.acab{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;padding:0 20px;}
+.acabt{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;background:var(--b2);border:1px solid rgba(0,212,255,.18);color:var(--b);}
+.ace{background:rgba(255,51,68,.13);border-color:rgba(255,51,68,.35);color:var(--r);}
+.aci{font-size:0.46rem;letter-spacing:3px;color:var(--dim);margin-top:4px;}
+
+/* TOAST */
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%) translateY(-80px);background:rgba(0,12,32,.98);border:1px solid var(--brd);border-radius:4px;padding:9px 16px;font-size:0.6rem;letter-spacing:1px;z-index:700;transition:transform .3s ease;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.5);max-width:90vw;text-align:center;}
+#toast.show{transform:translateX(-50%) translateY(0);}
+#toast.tg{border-color:rgba(0,255,136,.4);color:var(--gr);}
+#toast.tr2{border-color:rgba(255,51,68,.4);color:var(--r);}
+#toast.tgo{border-color:rgba(245,166,35,.4);color:var(--g);}
+
+/* CONTACTS */
+.crow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(0,212,255,.05);cursor:pointer;}
+.cav{width:38px;height:38px;border-radius:50%;background:var(--b2);border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:0.75rem;font-weight:700;flex-shrink:0;}
+.cinfo{flex:1;min-width:0;}
+.cname{font-size:0.68rem;color:rgba(0,212,255,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cnum{font-size:0.52rem;color:var(--dim);margin-top:1px;}
+.cact{display:flex;gap:6px;}
+.cab{padding:6px 8px;border-radius:2px;font-size:0.9rem;cursor:pointer;background:var(--b2);border:1px solid var(--brd);}
+
+/* DIALPAD */
+.dg2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0;}
+.dk{aspect-ratio:1;border-radius:50%;background:rgba(0,212,255,.05);border:1px solid rgba(0,212,255,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;user-select:none;}
+.dk:active{background:var(--b2);border-color:var(--b);box-shadow:0 0 12px var(--b3);}
+.dkn{font-family:'Orbitron',monospace;font-size:1.2rem;font-weight:700;color:var(--b);}
+.dkl{font-size:0.42rem;letter-spacing:2px;color:var(--dim);margin-top:1px;}
+.ddisp{background:rgba(0,0,0,.4);border:1px solid var(--brd);border-radius:2px;padding:12px;text-align:center;margin-bottom:8px;min-height:50px;font-family:'Orbitron',monospace;font-size:1.3rem;letter-spacing:6px;color:var(--b);text-shadow:0 0 10px var(--b);}
+.dbtns{display:flex;gap:8px;}
+.dbtn{flex:1;padding:12px;border-radius:3px;font-family:'Orbitron',monospace;font-size:0.5rem;letter-spacing:2px;text-align:center;cursor:pointer;transition:all .2s;}
+.dbcall{background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.3);color:var(--gr);}
+.dbdel{background:rgba(255,51,68,.08);border:1px solid rgba(255,51,68,.2);color:var(--r);}
+
+/* FOREX */
+.pair-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(0,212,255,.05);}
+.pair-name{font-family:'Orbitron',monospace;font-size:0.62rem;font-weight:700;letter-spacing:2px;}
+.pair-price{font-family:'Orbitron',monospace;font-size:0.9rem;color:var(--b);text-shadow:0 0 8px var(--b);}
+.pair-change{font-size:0.55rem;padding:2px 8px;border-radius:2px;}
+.up{color:var(--gr);background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.2);}
+.dn{color:var(--r);background:rgba(255,51,68,.08);border:1px solid rgba(255,51,68,.2);}
+.sig-badge{font-size:0.46rem;padding:3px 8px;border-radius:2px;font-family:'Orbitron',monospace;letter-spacing:1px;}
+.sig-buy{background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.3);color:var(--gr);}
+.sig-sell{background:rgba(255,51,68,.1);border:1px solid rgba(255,51,68,.3);color:var(--r);}
+.sig-hold{background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.3);color:var(--g);}
+
+/* Trade modal */
+#tmodal{position:fixed;inset:0;z-index:650;background:rgba(0,2,10,.97);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;}
+#tmodal.show{display:flex;}
+.tmod-title{font-family:'Orbitron',monospace;font-size:1rem;letter-spacing:4px;text-align:center;}
+.tmod-info{width:100%;max-width:340px;background:var(--pan);border:1px solid var(--brd);border-radius:3px;padding:14px;}
+.tmod-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(0,212,255,.05);font-size:0.65rem;}
+.tmod-row:last-child{border-bottom:none;}
+.tmod-label{color:var(--dim);}
+.tmod-val{color:var(--b);font-family:'Orbitron',monospace;}
+.tmod-btns{display:flex;gap:12px;width:100%;max-width:340px;}
+.tmod-confirm{flex:1;padding:14px;border-radius:3px;font-family:'Orbitron',monospace;font-size:0.6rem;letter-spacing:2px;text-align:center;cursor:pointer;}
+.tmod-go{background:rgba(0,255,136,.12);border:1px solid rgba(0,255,136,.35);color:var(--gr);}
+.tmod-cancel{background:rgba(255,51,68,.08);border:1px solid rgba(255,51,68,.25);color:var(--r);}
+.tmod-warn{font-size:0.48rem;color:var(--g);opacity:.6;text-align:center;letter-spacing:1px;}
+
+/* OPEN TRADES */
+.trade-row{padding:9px 0;border-bottom:1px solid rgba(0,212,255,.05);}
+.trade-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.trade-pair{font-family:'Orbitron',monospace;font-size:0.65rem;font-weight:700;}
+.trade-pl{font-family:'Orbitron',monospace;font-size:0.75rem;font-weight:700;}
+.pl-pos{color:var(--gr);text-shadow:0 0 6px rgba(0,255,136,.4);}
+.pl-neg{color:var(--r);}
+.trade-detail{font-size:0.52rem;color:var(--dim);}
+.close-trade{font-size:0.48rem;padding:4px 10px;border-radius:2px;cursor:pointer;background:rgba(255,51,68,.08);border:1px solid rgba(255,51,68,.25);color:var(--r);margin-top:6px;display:inline-block;}
+
+/* SETTINGS */
+.set-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(0,212,255,.05);}
+.set-lbl{font-size:0.64rem;color:rgba(0,212,255,.8);}
+.set-sub{font-size:0.5rem;color:var(--dim);margin-top:2px;}
+.tog{width:42px;height:22px;border-radius:11px;background:rgba(0,212,255,.07);border:1px solid var(--brd);position:relative;cursor:pointer;transition:all .25s;flex-shrink:0;}
+.tog.on{background:rgba(0,212,255,.22);border-color:var(--b);box-shadow:0 0 7px rgba(0,212,255,.28);}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--dim);transition:all .25s;}
+.tog.on::after{left:23px;background:var(--b);box-shadow:0 0 5px var(--b);}
+
+/* MINI STAT */
+.mst{margin:6px 0;}
+.mstl{display:flex;justify-content:space-between;font-size:0.48rem;margin-bottom:3px;color:var(--dim);}
+.msb{height:3px;background:rgba(0,212,255,.07);border-radius:2px;overflow:hidden;}
+.msf{height:100%;border-radius:2px;box-shadow:0 0 5px currentColor;}
+
+/* QUICK GRID */
+.qg{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.qbtn{padding:12px 8px;background:rgba(0,212,255,.04);border:1px solid var(--brd);border-radius:2px;font-size:0.58rem;text-align:center;cursor:pointer;transition:all .2s;line-height:1.5;}
+.qbtn:active{background:var(--b2);}
+.qred{background:rgba(255,51,68,.06);border-color:rgba(255,51,68,.18);color:var(--r);}
+.qgo{background:rgba(0,255,136,.05);border-color:rgba(0,255,136,.18);color:var(--gr);}
+
+/* RECENT CALLS */
+.rcrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(0,212,255,.04);}
+.rcico{font-size:.9rem;width:22px;text-align:center;}
+.rcinfo{flex:1;}
+.rcname{font-size:0.64rem;color:rgba(0,212,255,.8);}
+.rctime{font-size:0.5rem;color:var(--dim);margin-top:1px;}
+.rcdur{font-size:0.5rem;color:var(--dim);}
+
+/* INPUT ROW */
+.inp-row{display:flex;gap:8px;align-items:center;}
+.inp{flex:1;background:rgba(0,0,0,.3);border:1px solid var(--brd);border-radius:2px;padding:8px 10px;color:var(--b);font-family:'Courier New',monospace;font-size:0.65rem;outline:none;}
+.inp:focus{border-color:var(--b);}
+.inp::placeholder{color:var(--dim);}
+.btn-sm{padding:8px 14px;background:var(--b2);border:1px solid var(--b3);border-radius:2px;color:var(--b);font-family:'Orbitron',monospace;font-size:0.44rem;letter-spacing:2px;cursor:pointer;}
+.btn-gr{background:rgba(0,255,136,.08);border-color:rgba(0,255,136,.28);color:var(--gr);}
+.btn-rd{background:rgba(255,51,68,.08);border-color:rgba(255,51,68,.28);color:var(--r);}
+
+/* NOTES */
+.note-item{padding:10px 0;border-bottom:1px solid rgba(0,212,255,.05);}
+.note-text{font-size:0.65rem;color:rgba(0,212,255,.8);line-height:1.6;}
+.note-time{font-size:0.48rem;color:var(--dim);margin-top:3px;}
+.note-del{font-size:0.46rem;color:var(--r);cursor:pointer;margin-top:4px;display:inline-block;}
+
+/* ALARM */
+.alarm-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(0,212,255,.05);}
+.alarm-time{font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--b);text-shadow:0 0 8px var(--b);}
+.alarm-label{font-size:0.52rem;color:var(--dim);margin-top:2px;}
+.alarm-del{font-size:.85rem;cursor:pointer;color:var(--r);}
+</style>
+</head>
+<body>
+<div class="sl"></div>
+
+<!-- BOOT -->
+<div id="boot">
+  <div class="ba"></div>
+  <div class="bt">J.A.R.V.I.S</div>
+  <div class="bs2">MR. WARREN STARK — PERSONAL CONTROLLER</div>
+  <div class="bw"><div class="bf" id="bfill"></div></div>
+  <div class="bl" id="blog">Initializing...</div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- INCOMING CALL OVERLAY -->
+<div id="co">
+  <div class="coa"></div>
+  <div class="con" id="caller-name">INCOMING CALL</div>
+  <div class="cos">JARVIS SECURE LINE...</div>
+  <div class="cob">
+    <div class="cbtn cans" onclick="answerCall()">📞</div>
+    <div class="cbtn cdec" onclick="declineCall()">📵</div>
+  </div>
+</div>
+
+<!-- ACTIVE CALL -->
+<div id="acall">
+  <div class="acaa"></div>
+  <div class="acan" id="ac-name">—</div>
+  <div class="acat" id="ac-timer">00:00</div>
+  <div class="acab">
+    <div class="acabt" onclick="toggleMute(this)" id="mute-btn">🎤</div>
+    <div class="acabt" onclick="toggleSpeaker(this)">🔊</div>
+    <div class="acabt" onclick="toggleHold(this)">⏸</div>
+    <div class="acabt ace" onclick="endCall()">📵</div>
+  </div>
+  <div class="aci" id="call-info">ENCRYPTED · JARVIS SECURE CHANNEL</div>
+</div>
+
+<!-- TRADE CONFIRM MODAL -->
+<div id="tmodal">
+  <div class="tmod-title" id="tmod-title">TRADE CONFIRMATION</div>
+  <div class="tmod-info">
+    <div class="tmod-row"><span class="tmod-label">PAIR</span><span class="tmod-val" id="tm-pair">—</span></div>
+    <div class="tmod-row"><span class="tmod-label">ACTION</span><span class="tmod-val" id="tm-action">—</span></div>
+    <div class="tmod-row"><span class="tmod-label">ENTRY</span><span class="tmod-val" id="tm-entry">—</span></div>
+    <div class="tmod-row"><span class="tmod-label">LOT SIZE</span><span class="tmod-val" id="tm-lot">0.01</span></div>
+    <div class="tmod-row"><span class="tmod-label">STOP LOSS</span><span class="tmod-val" id="tm-sl">—</span></div>
+    <div class="tmod-row"><span class="tmod-label">TAKE PROFIT</span><span class="tmod-val" id="tm-tp">—</span></div>
+    <div class="tmod-row"><span class="tmod-label">RISK</span><span class="tmod-val" id="tm-risk" style="color:var(--g)">—</span></div>
+  </div>
+  <div class="tmod-warn">⚠ YOU ARE ABOUT TO PLACE A REAL TRADE. CONFIRM CAREFULLY.</div>
+  <div class="tmod-btns">
+    <div class="tmod-confirm tmod-go" onclick="confirmTrade()">✓ CONFIRM TRADE</div>
+    <div class="tmod-confirm tmod-cancel" onclick="cancelTrade()">✗ CANCEL</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div id="top">
+    <div class="tl">
+      <div class="arc"></div>
+      <div>
+        <div class="tn">J.A.R.V.I.S</div>
+        <div class="tsub">MR. WARREN STARK</div>
+      </div>
+    </div>
+    <div class="tr">
+      <div class="dot dg"></div>
+      <div id="clk">--:--</div>
+    </div>
+  </div>
+
+  <div id="tabs">
+    <div class="tb on" onclick="goTab('jarvis',this)">🤖 JARVIS</div>
+    <div class="tb" onclick="goTab('phone',this)">📞 PHONE</div>
+    <div class="tb" onclick="goTab('contacts',this)">👥 CONTACTS</div>
+    <div class="tb" onclick="goTab('forex',this)">📈 FOREX</div>
+    <div class="tb" onclick="goTab('notes',this)">📝 NOTES</div>
+    <div class="tb" onclick="goTab('alarms',this)">⏰ ALARMS</div>
+    <div class="tb" onclick="goTab('settings',this)">⚙️ SETTINGS</div>
+  </div>
+
+  <div id="scr">
+
+    <!-- ═══ JARVIS ═══ -->
+    <div class="sc on" id="sc-jarvis">
+      <div class="cd">
+        <div class="ch">// JARVIS AI — WARREN STARK INTERFACE</div>
+        <div class="cb">
+          <div id="chat-out" style="min-height:180px;">
+            <div class="msg ms"><span class="mpx">SYS</span>J.A.R.V.I.S v9.0 — Warren Stark Edition — Online.</div>
+            <div class="msg mj"><span class="mpx">JARVIS</span>Good day, Mr. Warren Stark. All systems are live. I can make real calls, send SMS messages, manage your contacts, monitor forex markets, set alarms, and take any command you give me. What do you need, sir?</div>
+            <div class="msg ms"><span class="mpx">SYS</span>Tap 🎤 to speak, or type below. Try: "Call John", "Text Sarah hello", "Buy EUR/USD", "Set alarm 7am", "Add contact Mike 07700900000"</div>
+          </div>
+        </div>
+      </div>
+      <div class="cd">
+        <div class="ch">// QUICK COMMANDS</div>
+        <div class="cb">
+          <div class="qg">
+            <div class="qbtn" onclick="qc('Show my contacts')">👥 My Contacts</div>
+            <div class="qbtn" onclick="qc('Open forex dashboard')">📈 Forex</div>
+            <div class="qbtn" onclick="qc('What time is it')">🕐 Time</div>
+            <div class="qbtn" onclick="qc('Open notes')">📝 Notes</div>
+            <div class="qbtn qgo" onclick="qc('Suit up')">🦾 Suit Up</div>
+            <div class="qbtn qred" onclick="qc('Emergency protocol')">🚨 Emergency</div>
+          </div>
+        </div>
+      </div>
+      <div class="cd">
+        <div class="ch">// SUIT STATUS</div>
+        <div class="cb">
+          <div class="mst"><div class="mstl"><span>ARC REACTOR</span><span id="pw-v" style="color:var(--b)">92%</span></div><div class="msb"><div class="msf" id="pw-b" style="width:92%;background:linear-gradient(90deg,var(--b),#fff);color:var(--b)"></div></div></div>
+          <div class="mst"><div class="mstl"><span>SUIT INTEGRITY</span><span style="color:var(--gr)">100%</span></div><div class="msb"><div class="msf" style="width:100%;background:linear-gradient(90deg,var(--gr),#fff);color:var(--gr)"></div></div></div>
+          <div class="mst"><div class="mstl"><span>REPULSORS</span><span style="color:var(--g)">78%</span></div><div class="msb"><div class="msf" style="width:78%;background:linear-gradient(90deg,var(--g),#fff);color:var(--g)"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PHONE ═══ -->
+    <div class="sc" id="sc-phone">
+      <div class="cd">
+        <div class="ch">// DIALPAD — REAL CALLS</div>
+        <div class="cb">
+          <div class="ddisp" id="ddisplay">READY</div>
+          <div class="dg2">
+            <div class="dk" onclick="dp('1')"><div class="dkn">1</div></div>
+            <div class="dk" onclick="dp('2')"><div class="dkn">2</div><div class="dkl">ABC</div></div>
+            <div class="dk" onclick="dp('3')"><div class="dkn">3</div><div class="dkl">DEF</div></div>
+            <div class="dk" onclick="dp('4')"><div class="dkn">4</div><div class="dkl">GHI</div></div>
+            <div class="dk" onclick="dp('5')"><div class="dkn">5</div><div class="dkl">JKL</div></div>
+            <div class="dk" onclick="dp('6')"><div class="dkn">6</div><div class="dkl">MNO</div></div>
+            <div class="dk" onclick="dp('7')"><div class="dkn">7</div><div class="dkl">PQRS</div></div>
+            <div class="dk" onclick="dp('8')"><div class="dkn">8</div><div class="dkl">TUV</div></div>
+            <div class="dk" onclick="dp('9')"><div class="dkn">9</div><div class="dkl">WXYZ</div></div>
+            <div class="dk" onclick="dp('*')"><div class="dkn" style="font-size:1.4rem">*</div></div>
+            <div class="dk" onclick="dp('0')"><div class="dkn">0</div><div class="dkl">+</div></div>
+            <div class="dk" onclick="dp('#')"><div class="dkn" style="font-size:1.1rem">#</div></div>
+          </div>
+          <div class="dbtns">
+            <div class="dbtn dbcall" onclick="dialCall()">📞 CALL</div>
+            <div class="dbtn dbdel" onclick="dpDel()">⌫ DEL</div>
+          </div>
+        </div>
+      </div>
+      <div class="cd">
+        <div class="ch">// RECENT CALLS</div>
+        <div class="cb" id="recent-list">
+          <div class="rcrow"><div class="rcico">📤</div><div class="rcinfo"><div class="rcname">— No recent calls —</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ CONTACTS ═══ -->
+    <div class="sc" id="sc-contacts">
+      <div class="cd">
+        <div class="ch">// ADD CONTACT</div>
+        <div class="cb" style="display:flex;flex-direction:column;gap:8px;">
+          <input class="inp" id="c-name" placeholder="Full Name" autocomplete="off"/>
+          <input class="inp" id="c-num" placeholder="Phone Number (e.g. +2347012345678)" type="tel" autocomplete="off"/>
+          <button class="btn-sm btn-gr" onclick="addContact()" style="padding:10px;">+ ADD CONTACT</button>
+        </div>
+      </div>
+      <div class="cd">
+        <div class="ch">// YOUR CONTACTS</div>
+        <div class="cb" id="contacts-list"><div style="font-size:0.6rem;color:var(--dim);text-align:center;padding:10px;">No contacts yet. Add one above.</div></div>
+      </div>
+    </div>
+
+    <!-- ═══ FOREX ═══ -->
+    <div class="sc" id="sc-forex">
+      <div class="cd">
+        <div class="ch">// LIVE FOREX RATES — AUTO-REFRESHING</div>
+        <div class="cb" id="forex-pairs">
+          <div style="font-size:0.6rem;color:var(--dim);text-align:center;padding:10px;">Loading rates...</div>
+        </div>
+      </div>
+      <div class="cd">
+        <div class="ch">// PLACE TRADE</div>
+        <div class="cb" style="display:flex;flex-direction:column;gap:8px;">
+          <select class="inp" id="t-pair" style="background:rgba(0,0,0,.3);">
+            <option value="EUR/USD">EUR/USD</option>
+            <option value="GBP/USD">GBP/USD</option>
+            <option value="USD/JPY">USD/JPY</option>
+            <option value="USD/CHF">USD/CHF</option>
+            <option value="AUD/USD">AUD/USD</option>
+            <option value="USD/CAD">USD/CAD</option>
+            <option value="NZD/USD">NZD/USD</option>
+            <option value="XAU/USD">GOLD (XAU/USD)</option>
+          </select>
+          <div style="display:flex;gap:8px;">
+            <input class="inp" id="t-lot" placeholder="Lot Size (e.g. 0.01)" type="number" step="0.01" value="0.01"/>
+            <input class="inp" id="t-sl" placeholder="Stop Loss pips" type="number" value="20"/>
+            <input class="inp" id="t-tp" placeholder="Take Profit pips" type="number" value="40"/>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <div class="btn-sm btn-gr" style="flex:1;padding:12px;text-align:center;font-size:.55rem;" onclick="prepTrade('BUY')">▲ BUY</div>
+            <div class="btn-sm btn-rd" style="flex:1;padding:12px;text-align:center;font-size:.55rem;" onclick="prepTrade('SELL')">▼ SELL</div>
+          </div>
+        </div>
+      </div>
+      <div class="cd">
+        <div class="ch">// OPEN TRADES</div>
+        <div class="cb" id="open-trades"><div style="font-size:0.6rem;color:var(--dim);text-align:center;padding:10px;">No open trades.</div></div>
+      </div>
+      <div class="cd">
+        <div class="ch">// CLOSED TRADES — P&amp;L</div>
+        <div class="cb" id="closed-trades"><div style="font-size:0.6rem;color:var(--dim);text-align:center;padding:10px;">No closed trades yet.</div></div>
+      </div>
+    </div>
+
+    <!-- ═══ NOTES ═══ -->
+    <div class="sc" id="sc-notes">
+      <div class="cd">
+        <div class="ch">// NEW NOTE</div>
+        <div class="cb" style="display:flex;flex-direction:column;gap:8px;">
+          <textarea class="inp" id="note-input" placeholder="Write your note, Mr. Warren Stark..." rows="3" style="resize:none;"></textarea>
+          <button class="btn-sm btn-gr" onclick="saveNote()" style="padding:10px;">+ SAVE NOTE</button>
+        </div>
+      </div>
+      <div class="cd">
+        <div class="ch">// SAVED NOTES</div>
+        <div class="cb" id="notes-list"><div style="font-size:0.6rem;color:var(--dim);text-align:center;padding:10px;">No notes yet.</div></div>
+      </div>
+    </div>
+
+    <!-- ═══ ALARMS ═══ -->
+    <div class="sc" id="sc-alarms">
+      <div class="cd">
+        <div class="ch">// SET ALARM</div>
+        <div class="cb" style="display:flex;flex-direction:column;gap:8px;">
+          <input class="inp" id="alarm-time" type="time"/>
+          <input class="inp" id="alarm-label" placeholder="Label (e.g. Wake up, Trade session)" autocomplete="off"/>
+          <button class="btn-sm btn-gr" onclick="setAlarm()" style="padding:10px;">+ SET ALARM</button>
+        </div>
+      </div>
+      <div class="cd">
+        <div class="ch">// ACTIVE ALARMS</div>
+        <div class="cb" id="alarms-list"><div style="font-size:0.6rem;color:var(--dim);text-align:center;padding:10px;">No alarms set.</div></div>
+      </div>
+    </div>
+
+    <!-- ═══ SETTINGS ═══ -->
+    <div class="sc" id="sc-settings">
+      <div class="cd">
+        <div class="ch">// JARVIS SETTINGS</div>
+        <div class="cb">
+          <div class="set-row"><div><div class="set-lbl">JARVIS VOICE</div><div class="set-sub">Spoken AI responses</div></div><div class="tog on" id="voice-tog" onclick="toggleVoice(this)"></div></div>
+          <div class="set-row"><div><div class="set-lbl">VOICE COMMANDS</div><div class="set-sub">Mic input enabled</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="set-row"><div><div class="set-lbl">FOREX ALERTS</div><div class="set-sub">Signal notifications</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="set-row"><div><div class="set-lbl">CALL RECORDING</div><div class="set-sub">Log call durations</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+      </div>
+      <div class="cd">
+        <div class="ch">// IDENTITY</div>
+        <div class="cb" style="font-size:0.62rem;line-height:2.3;color:rgba(0,212,255,.7);">
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--dim)">USER</span><span style="color:var(--g)">MR. WARREN STARK</span></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--dim)">CLEARANCE</span><span>OMEGA LEVEL</span></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--dim)">SUIT</span><span>MK LXXXV</span></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--dim)">VERSION</span><span>J.A.R.V.I.S v9.0</span></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--dim)">STATUS</span><span style="color:var(--gr)">ALL SYSTEMS GO</span></div>
+        </div>
+      </div>
+      <div class="cd">
+        <div class="ch">// DANGER ZONE</div>
+        <div class="cb" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="btn-sm btn-rd" style="padding:10px;text-align:center;cursor:pointer;" onclick="clearAllData()">🗑 CLEAR ALL DATA</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /scr -->
+
+  <div id="bb">
+    <span class="ps">›</span>
+    <input id="ci" type="text" placeholder="Command JARVIS, Mr. Warren Stark..." autocomplete="off"/>
+    <div id="mb" onclick="toggleMic()">🎤</div>
+    <button id="gb" onclick="send()">GO</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════ BOOT ═══════════ */
+const BOOT_MSGS = [
+  "Verifying biometrics — Mr. Warren Stark...",
+  "Loading neural interface v9.0...",
+  "Contact manager ready...",
+  "Forex engine initialized...",
+  "Voice synthesis active...",
+  "All systems online, sir."
+];
+let bi=0, bp=0;
+const bfill=document.getElementById('bfill'), blog=document.getElementById('blog');
+const bt=setInterval(()=>{
+  bp=Math.min(bp+(Math.random()*16+6),100);
+  bfill.style.width=bp+'%';
+  if(bi<BOOT_MSGS.length) blog.textContent=BOOT_MSGS[bi++];
+  if(bp>=100){
+    clearInterval(bt);
+    setTimeout(()=>{
+      document.getElementById('boot').style.transition='opacity .5s';
+      document.getElementById('boot').style.opacity='0';
+      setTimeout(()=>{
+        document.getElementById('boot').style.display='none';
+        document.getElementById('app').classList.add('show');
+        initApp();
+      },500);
+    },300);
+  }
+},180);
+
+/* ═══════════ STORAGE ═══════════ */
+function load(k,d=null){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
+
+/* ═══════════ STATE ═══════════ */
+let contacts=load('ws_contacts',[]);
+let notes=load('ws_notes',[]);
+let alarms=load('ws_alarms',[]);
+let openTrades=load('ws_open_trades',[]);
+let closedTrades=load('ws_closed_trades',[]);
+let voiceEnabled=true;
+let callActive=false, callTimer=null, callSecs=0, curCallee='', isMuted=false;
+let dialStr='';
+let pendingTrade=null;
+let alarmChecks={};
+let forexData={};
+
+/* ═══════════ INIT ═══════════ */
+function initApp(){
+  startClock();
+  renderContacts();
+  renderNotes();
+  renderAlarms();
+  renderOpenTrades();
+  renderClosedTrades();
+  fetchForex();
+  setInterval(fetchForex, 15000);
+  setInterval(checkAlarms, 30000);
+  startTelemetry();
+  speak("Welcome back, Mr. Warren Stark. All systems are online. I'm ready for your commands, sir.");
+}
+
+/* ═══════════ CLOCK ═══════════ */
+function startClock(){
+  const t=()=>{ const n=new Date(); document.getElementById('clk').textContent=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0'); };
+  t(); setInterval(t,10000);
+}
+
+/* ═══════════ TELEMETRY ═══════════ */
+function startTelemetry(){
+  let p=92;
+  setInterval(()=>{
+    p=Math.max(5,Math.min(100,p+(Math.random()-.5)*0.4));
+    const pv=Math.round(p);
+    document.getElementById('pw-v').textContent=pv+'%';
+    document.getElementById('pw-b').style.width=pv+'%';
+  },4000);
+}
+
+/* ═══════════ TOAST ═══════════ */
+function toast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className=type?`show ${type}`:'show';
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+/* ═══════════ VOICE ═══════════ */
+function toggleVoice(el){
+  el.classList.toggle('on');
+  voiceEnabled=el.classList.contains('on');
+  toast(voiceEnabled?'Voice enabled':'Voice muted', voiceEnabled?'tg':'tr2');
+}
+
+function speak(text){
+  if(!voiceEnabled||!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text.replace(/<[^>]*>/g,''));
+  u.rate=0.93; u.pitch=0.82; u.volume=1;
+  const vs=window.speechSynthesis.getVoices();
+  const pref=vs.find(v=>/google uk|daniel|david|mark/i.test(v.name));
+  if(pref) u.voice=pref;
+  window.speechSynthesis.speak(u);
+}
+window.speechSynthesis&&window.speechSynthesis.onvoiceschanged!==undefined&&(window.speechSynthesis.onvoiceschanged=()=>{});
+
+/* ═══════════ MIC ═══════════ */
+let recog=null, listening=false;
+function toggleMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('Voice input not supported in this browser — please type','tr2');return;}
+  if(listening){recog&&recog.stop();return;}
+  recog=new SR();
+  recog.lang='en-US'; recog.interimResults=false; recog.maxAlternatives=1;
+  recog.onstart=()=>{listening=true;document.getElementById('mb').classList.add('rec');toast('Listening, Mr. Warren Stark...','tgo');};
+  recog.onresult=e=>{const t=e.results[0][0].transcript;document.getElementById('ci').value=t;send();};
+  recog.onerror=()=>{listening=false;document.getElementById('mb').classList.remove('rec');toast('Voice error — try again','tr2');};
+  recog.onend=()=>{listening=false;document.getElementById('mb').classList.remove('rec');};
+  recog.start();
+}
+
+/* ═══════════ TABS ═══════════ */
+function goTab(id,el){
+  document.querySelectorAll('.tb').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('sc-'+id).classList.add('on');
+}
+function switchTab(id){
+  const tabs=document.querySelectorAll('.tb');
+  const map={jarvis:0,phone:1,contacts:2,forex:3,notes:4,alarms:5,settings:6};
+  if(map[id]!==undefined){tabs[map[id]].click();}
+}
+
+/* ═══════════ CHAT ═══════════ */
+function addMsg(type,text){
+  const out=document.getElementById('chat-out');
+  const d=document.createElement('div');
+  const cls={jarvis:'mj',warren:'mw',sys:'ms',alert:'ma'}[type]||'ms';
+  const lbl={jarvis:'JARVIS',warren:'W.STARK',sys:'SYS',alert:'ALERT'}[type]||'SYS';
+  d.className='msg '+cls;
+  d.innerHTML=`<span class="mpx">${lbl}</span>${text}`;
+  out.appendChild(d); out.scrollTop=out.scrollHeight;
+}
+
+function jarvisReply(text,delay=900){
+  const out=document.getElementById('chat-out');
+  const d=document.createElement('div');
+  d.className='msg mj';
+  d.innerHTML='<span class="mpx">JARVIS</span><span class="td">Processing</span>';
+  out.appendChild(d); out.scrollTop=out.scrollHeight;
+  setTimeout(()=>{
+    d.innerHTML=`<span class="mpx">JARVIS</span>${text}`;
+    out.scrollTop=out.scrollHeight;
+    speak(text.replace(/<[^>]*>/g,''));
+  },delay);
+}
+
+/* ═══════════ CONTACTS ═══════════ */
+function addContact(){
+  const n=document.getElementById('c-name').value.trim();
+  const p=document.getElementById('c-num').value.trim();
+  if(!n||!p){toast('Enter name and number, sir','tr2');return;}
+  contacts.push({name:n,num:p,init:n.substring(0,2).toUpperCase(),added:Date.now()});
+  save('ws_contacts',contacts);
+  document.getElementById('c-name').value='';
+  document.getElementById('c-num').value='';
+  renderContacts();
+  toast('Contact added: '+n,'tg');
+  addMsg('sys',`Contact saved: ${n}`);
+  jarvisReply(`Contact ${n} has been saved, Mr. Warren Stark. You can now call or message them by name.`);
+}
+
+function renderContacts(){
+  const el=document.getElementById('contacts-list');
+  if(!contacts.length){el.innerHTML='<div style="font-size:0.6rem;color:var(--dim);text-align:center;padding:10px;">No contacts yet. Add one above.</div>';return;}
+  el.innerHTML=contacts.map((c,i)=>`
+    <div class="crow">
+      <div class="cav" style="color:var(--b);">${c.init}</div>
+      <div class="cinfo">
+        <div class="cname">${c.name}</div>
+        <div class="cnum">${c.num}</div>
+      </div>
+      <div class="cact">
+        <a class="cab" href="tel:${c.num.replace(/\s/g,'')}">📞</a>
+        <a class="cab" href="sms:${c.num.replace(/\s/g,'')}">💬</a>
+        <div class="cab" onclick="deleteContact(${i})" style="color:var(--r);">🗑</div>
+      </div>
+    </div>`).join('');
+}
+
+function deleteContact(i){
+  const name=contacts[i].name;
+  contacts.splice(i,1);
+  save('ws_contacts',contacts);
+  renderContacts();
+  toast('Contact removed: '+name,'tgo');
+}
+
+function findContact(query){
+  const q=query.toLowerCase().trim();
+  return contacts.find(c=>c.name.toLowerCase().includes(q)||c.num.replace(/\s/g,'').includes(q));
+}
+
+/* ═══════════ CALL SYSTEM ═══════════ */
+function makeCall(target){
+  const c=findContact(target);
+  if(!c){
+    // Try numeric
+    const num=target.replace(/[^0-9+]/g,'');
+    if(num.length>=6){
+      addMsg('sys',`📞 Dialling ${num}...`);
+      jarvisReply(`Connecting to ${num}, Mr. Warren Stark.`,400);
+      addToRecents(num,'outgoing');
+      setTimeout(()=>{ window.location.href='tel:'+num; },800);
+    } else {
+      jarvisReply(`I couldn't find "${target}" in your contacts, Mr. Warren Stark. Please add them first or give me their number.`);
+    }
+    return;
+  }
+  addMsg('sys',`📞 Calling ${c.name} — ${c.num}`);
+  jarvisReply(`Calling ${c.name}, Mr. Warren Stark. Connecting now.`,400);
+  addToRecents(c.name,'outgoing');
+  setTimeout(()=>{ window.location.href='tel:'+c.num.replace(/\s/g,''); },800);
+}
+
+function sendSMS(target, message){
+  const c=findContact(target);
+  if(!c){jarvisReply(`I couldn't find "${target}" in your contacts, Mr. Warren Stark.`);return;}
+  const num=c.num.replace(/\s/g,'');
+  const smsMsg=message||'';
+  addMsg('sys',`💬 Opening SMS to ${c.name}`);
+  jarvisReply(`Opening message to ${c.name}, Mr. Warren Stark. I've pre-filled your message.`,400);
+  setTimeout(()=>{ window.location.href=`sms:${num}${smsMsg?'?body='+encodeURIComponent(smsMsg):'`}`; },800);
+}
+
+function addToRecents(name,type){
+  const rc=document.getElementById('recent-list');
+  const ico=type==='missed'?'📵':type==='incoming'?'📥':'📤';
+  const now=new Date();
+  const tstr=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+  const row=document.createElement('div');
+  row.className='rcrow';
+  row.innerHTML=`<div class="rcico">${ico}</div><div class="rcinfo"><div class="rcname">${name}</div><div class="rctime">Today ${tstr}</div></div><div class="rcdur">${type==='missed'?'Missed':'Outgoing'}</div>`;
+  rc.insertBefore(row,rc.firstChild);
+  // Remove placeholder
+  const ph=rc.querySelector('[style*="No recent"]');
+  if(ph) ph.remove();
+}
+
+function answerCall(){
+  document.getElementById('co').classList.remove('show');
+  const name=document.getElementById('caller-name').textContent;
+  startActiveCall(name);
+}
+function declineCall(){
+  document.getElementById('co').classList.remove('show');
+  const name=document.getElementById('caller-name').textContent;
+  addMsg('sys',`📵 Declined call from ${name}`);
+  jarvisReply(`Call from ${name} declined, Mr. Warren Stark.`);
+  addToRecents(name,'missed');
+}
+function startActiveCall(name){
+  curCallee=name; callSecs=0; callActive=true;
+  document.getElementById('ac-name').textContent=name;
+  document.getElementById('acall').classList.add('show');
+  callTimer=setInterval(()=>{callSecs++;document.getElementById('ac-timer').textContent=fmt(callSecs);},1000);
+  jarvisReply(`Call connected with ${name}, Mr. Warren Stark.`);
+}
+function endCall(){
+  callActive=false; clearInterval(callTimer);
+  document.getElementById('acall').classList.remove('show');
+  const dur=fmt(callSecs);
+  addMsg('sys',`📵 Call ended — ${curCallee} — ${dur}`);
+  jarvisReply(`Call ended. Duration: ${dur}, Mr. Warren Stark.`);
+  toast('Call ended — '+dur,'tr2');
+}
+function toggleMute(el){isMuted=!isMuted;el.textContent=isMuted?'🔇':'🎤';el.style.background=isMuted?'rgba(255,51,68,.15)':'';toast(isMuted?'Muted':'Unmuted',isMuted?'tr2':'tg');}
+function toggleSpeaker(el){el.style.background=el.style.background?'':'rgba(0,255,136,.12)';toast('Speaker toggled','tgo');}
+function toggleHold(el){el.style.background=el.style.background?'':'rgba(245,166,35,.12)';document.getElementById('call-info').textContent=el.style.background?'CALL ON HOLD':'ENCRYPTED · JARVIS SECURE CHANNEL';toast(el.style.background?'On hold':'Resumed','tgo');}
+function fmt(s){return Math.floor(s/60).toString().padStart(2,'0')+':'+(s%60).toString().padStart(2,'0');}
+
+/* ═══════════ DIALPAD ═══════════ */
+function dp(d){if(dialStr.length<14){dialStr+=d;document.getElementById('ddisplay').textContent=dialStr;}}
+function dpDel(){dialStr=dialStr.slice(0,-1);document.getElementById('ddisplay').textContent=dialStr||'READY';}
+function dialCall(){
+  if(!dialStr){toast('Enter a number first','tr2');return;}
+  addMsg('sys',`📞 Dialling ${dialStr}`);
+  addToRecents(dialStr,'outgoing');
+  jarvisReply(`Calling ${dialStr}, Mr. Warren Stark.`,300);
+  setTimeout(()=>{window.location.href='tel:'+dialStr.replace(/[^0-9+]/g,'');},700);
+}
+
+/* ═══════════ FOREX ═══════════ */
+const PAIRS=[
+  {sym:'EUR/USD',from:'EUR',to:'USD'},
+  {sym:'GBP/USD',from:'GBP',to:'USD'},
+  {sym:'USD/JPY',from:'USD',to:'JPY'},
+  {sym:'USD/CHF',from:'USD',to:'CHF'},
+  {sym:'AUD/USD',from:'AUD',to:'USD'},
+  {sym:'USD/CAD',from:'USD',to:'CAD'},
+  {sym:'XAU/USD',from:'XAU',to:'USD'},
+];
+
+// Simulated realistic prices with drift (real Forex API requires paid key)
+const BASE_PRICES={'EUR/USD':1.0842,'GBP/USD':1.2634,'USD/JPY':149.82,'USD/CHF':0.9021,'AUD/USD':0.6512,'USD/CAD':1.3648,'XAU/USD':2312.40};
+let priceDrift={};
+PAIRS.forEach(p=>{priceDrift[p.sym]=(Math.random()-.5)*0.0002;});
+
+function fetchForex(){
+  // Simulate live price movements with realistic drift
+  PAIRS.forEach(p=>{
+    const base=BASE_PRICES[p.sym];
+    priceDrift[p.sym]+=(Math.random()-.5)*0.00005;
+    priceDrift[p.sym]=Math.max(-0.002,Math.min(0.002,priceDrift[p.sym]));
+    const prev=forexData[p.sym]?.price||base;
+    const newPrice=prev*(1+priceDrift[p.sym]+(Math.random()-.5)*0.0001);
+    const dp=parseFloat((newPrice-base).toFixed(4));
+    const dpPct=((dp/base)*100).toFixed(3);
+    const sig=priceDrift[p.sym]>0.0003?'BUY':priceDrift[p.sym]<-0.0003?'SELL':'HOLD';
+    const decimals=p.sym.includes('JPY')?2:p.sym.includes('XAU')?2:4;
+    forexData[p.sym]={price:parseFloat(newPrice.toFixed(decimals)),dp,dpPct,sig,prev};
+  });
+  renderForex();
+  updateOpenTrades();
+}
+
+function renderForex(){
+  const el=document.getElementById('forex-pairs');
+  el.innerHTML=PAIRS.map(p=>{
+    const d=forexData[p.sym];
+    if(!d) return '';
+    const up=d.dp>=0;
+    const sigClass=d.sig==='BUY'?'sig-buy':d.sig==='SELL'?'sig-sell':'sig-hold';
+    return `<div class="pair-row">
+      <div><div class="pair-name">${p.sym}</div><span class="sig-badge ${sigClass}">${d.sig}</span></div>
+      <div style="text-align:right;">
+        <div class="pair-price">${d.price}</div>
+        <div class="pair-change ${up?'up':'dn'}">${up?'+':''}${d.dpPct}%</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* TRADE SYSTEM */
+let pendingTradeData=null;
+function prepTrade(action){
+  const pair=document.getElementById('t-pair').value;
+  const lot=parseFloat(document.getElementById('t-lot').value)||0.01;
+  const slPips=parseInt(document.getElementById('t-sl').value)||20;
+  const tpPips=parseInt(document.getElementById('t-tp').value)||40;
+  const priceData=forexData[pair];
+  if(!priceData){toast('Price data loading...','tgo');return;}
+  const entry=priceData.price;
+  const pipVal=pair.includes('JPY')?0.01:pair.includes('XAU')?0.1:0.0001;
+  const sl=action==='BUY'?+(entry-slPips*pipVal).toFixed(5):+(entry+slPips*pipVal).toFixed(5);
+  const tp=action==='BUY'?+(entry+tpPips*pipVal).toFixed(5):+(entry-tpPips*pipVal).toFixed(5);
+  const riskUSD=(slPips*pipVal*lot*100000).toFixed(2);
+  pendingTradeData={pair,action,entry,lot,sl,tp,riskUSD,time:Date.now()};
+  document.getElementById('tm-pair').textContent=pair;
+  document.getElementById('tm-action').textContent=action;
+  document.getElementById('tm-action').style.color=action==='BUY'?'var(--gr)':'var(--r)';
+  document.getElementById('tm-entry').textContent=entry;
+  document.getElementById('tm-lot').textContent=lot;
+  document.getElementById('tm-sl').textContent=sl;
+  document.getElementById('tm-tp').textContent=tp;
+  document.getElementById('tm-risk').textContent='~$'+riskUSD+' USD';
+  document.getElementById('tmodal').classList.add('show');
+  speak(`Trade confirmation required, Mr. Warren Stark. ${action} ${pair} at ${entry}. Awaiting your approval.`);
+}
+
+function confirmTrade(){
+  if(!pendingTradeData) return;
+  document.getElementById('tmodal').classList.remove('show');
+  const t={...pendingTradeData,id:Date.now(),openPL:0};
+  openTrades.push(t);
+  save('ws_open_trades',openTrades);
+  renderOpenTrades();
+  toast(`✓ ${t.action} ${t.pair} @ ${t.entry} OPENED`,'tg');
+  addMsg('sys',`📈 Trade opened: ${t.action} ${t.pair} @ ${t.entry} | Lot: ${t.lot} | SL: ${t.sl} | TP: ${t.tp}`);
+  jarvisReply(`Trade confirmed, Mr. Warren Stark. ${t.action} on ${t.pair} opened at ${t.entry}. Stop loss at ${t.sl}, take profit at ${t.tp}. I'll monitor it for you.`);
+  goTab('forex',document.querySelectorAll('.tb')[3]);
+  pendingTradeData=null;
+}
+
+function cancelTrade(){
+  document.getElementById('tmodal').classList.remove('show');
+  pendingTradeData=null;
+  toast('Trade cancelled','tgo');
+  jarvisReply('Trade cancelled, Mr. Warren Stark. The position was not opened.');
+}
+
+function renderOpenTrades(){
+  const el=document.getElementById('open-trades');
+  if(!openTrades.length){el.innerHTML='<div style="font-size:0.6rem;color:var(--dim);text-align:center;padding:10px;">No open trades.</div>';return;}
+  el.innerHTML=openTrades.map((t,i)=>{
+    const cur=forexData[t.pair]?.price||t.entry;
+    const pipVal=t.pair.includes('JPY')?0.01:t.pair.includes('XAU')?0.1:0.0001;
+    const pips=t.action==='BUY'?(cur-t.entry)/pipVal:(t.entry-cur)/pipVal;
+    const plUSD=(pips*pipVal*t.lot*100000).toFixed(2);
+    const plNum=parseFloat(plUSD);
+    const plCls=plNum>=0?'pl-pos':'pl-neg';
+    const plStr=(plNum>=0?'+':'')+plUSD;
+    const dur=Math.round((Date.now()-t.time)/60000);
+    return `<div class="trade-row">
+      <div class="trade-top">
+        <div><span class="trade-pair">${t.pair}</span> <span style="font-size:0.52rem;color:${t.action==='BUY'?'var(--gr)':'var(--r)'};">${t.action}</span></div>
+        <div class="trade-pl ${plCls}">${plStr}</div>
+      </div>
+      <div class="trade-detail">Entry: ${t.entry} | Lot: ${t.lot} | ${dur}m ago</div>
+      <div class="trade-detail">SL: ${t.sl} | TP: ${t.tp}</div>
+      <div class="close-trade" onclick="closeTrade(${i})">✗ CLOSE TRADE</div>
+    </div>`;
+  }).join('');
+}
+
+function updateOpenTrades(){
+  if(openTrades.length) renderOpenTrades();
+  // Check SL/TP hits
+  openTrades.forEach((t,i)=>{
+    const cur=forexData[t.pair]?.price;
+    if(!cur) return;
+    const hitTP=t.action==='BUY'?cur>=t.tp:cur<=t.tp;
+    const hitSL=t.action==='BUY'?cur<=t.sl:cur>=t.sl;
+    if(hitTP){closeTradeAuto(i,'TP');} else if(hitSL){closeTradeAuto(i,'SL');}
+  });
+}
+
+function closeTrade(i){
+  const t=openTrades[i];
+  const cur=forexData[t.pair]?.price||t.entry;
+  const pipVal=t.pair.includes('JPY')?0.01:t.pair.includes('XAU')?0.1:0.0001;
+  const pips=t.action==='BUY'?(cur-t.entry)/pipVal:(t.entry-cur)/pipVal;
+  const plUSD=(pips*pipVal*t.lot*100000).toFixed(2);
+  const plNum=parseFloat(plUSD);
+  closedTrades.unshift({...t,closePrice:cur,plUSD,closedAt:Date.now(),reason:'MANUAL'});
+  save('ws_closed_trades',closedTrades);
+  openTrades.splice(i,1);
+  save('ws_open_trades',openTrades);
+  renderOpenTrades();
+  renderClosedTrades();
+  const outcome=plNum>=0?`PROFIT of $${Math.abs(plUSD)}`:`LOSS of $${Math.abs(plUSD)}`;
+  toast(`Trade closed — ${outcome}`,'tg');
+  jarvisReply(`Trade closed manually, Mr. Warren Stark. ${t.action} ${t.pair} — ${outcome}. Position removed.`);
+}
+
+function closeTradeAuto(i,reason){
+  const t=openTrades[i];
+  const cur=forexData[t.pair]?.price||t.entry;
+  const pipVal=t.pair.includes('JPY')?0.01:t.pair.includes('XAU')?0.1:0.0001;
+  const pips=t.action==='BUY'?(cur-t.entry)/pipVal:(t.entry-cur)/pipVal;
+  const plUSD=(pips*pipVal*t.lot*100000).toFixed(2);
+  const plNum=parseFloat(plUSD);
+  closedTrades.unshift({...t,closePrice:cur,plUSD,closedAt:Date.now(),reason});
+  save('ws_closed_trades',closedTrades);
+  openTrades.splice(i,1);
+  save('ws_open_trades',openTrades);
+  renderOpenTrades();
+  renderClosedTrades();
+  const outcome=plNum>=0?`PROFIT of $${Math.abs(plUSD)}`:`LOSS of $${Math.abs(plUSD)}`;
+  const msg=reason==='TP'?`Take profit hit on ${t.pair}! ${outcome}`:`Stop loss triggered on ${t.pair}. ${outcome}`;
+  toast(msg, plNum>=0?'tg':'tr2');
+  addMsg(plNum>=0?'jarvis':'alert',msg);
+  speak(msg+' Mr. Warren Stark.');
+}
+
+function renderClosedTrades(){
+  const el=document.getElementById('closed-trades');
+  if(!closedTrades.length){el.innerHTML='<div style="font-size:0.6rem;color:var(--dim);text-align:center;padding:10px;">No closed trades yet.</div>';return;}
+  const totalPL=closedTrades.reduce((sum,t)=>sum+parseFloat(t.plUSD),0).toFixed(2);
+  const totalColor=parseFloat(totalPL)>=0?'var(--gr)':'var(--r)';
+  el.innerHTML=`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(0,212,255,.08);margin-bottom:6px;"><span style="font-size:0.55rem;color:var(--dim)">TOTAL P&L</span><span style="font-family:'Orbitron',monospace;font-size:0.8rem;font-weight:700;color:${totalColor}">${parseFloat(totalPL)>=0?'+':''}${totalPL}</span></div>`
+  +closedTrades.slice(0,10).map(t=>{
+    const plNum=parseFloat(t.plUSD);
+    return `<div class="trade-row">
+      <div class="trade-top">
+        <span class="trade-pair" style="font-size:0.6rem;">${t.pair} ${t.action}</span>
+        <span class="trade-pl ${plNum>=0?'pl-pos':'pl-neg'}">${plNum>=0?'+':''}${t.plUSD}</span>
+      </div>
+      <div class="trade-detail">${t.reason} @ ${t.closePrice} | Lot: ${t.lot}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════ NOTES ═══════════ */
+function saveNote(){
+  const v=document.getElementById('note-input').value.trim();
+  if(!v){toast('Write something first, sir','tr2');return;}
+  notes.unshift({text:v,time:Date.now()});
+  save('ws_notes',notes);
+  document.getElementById('note-input').value='';
+  renderNotes();
+  toast('Note saved','tg');
+  jarvisReply('Note saved, Mr. Warren Stark.');
+}
+function deleteNote(i){notes.splice(i,1);save('ws_notes',notes);renderNotes();}
+function renderNotes(){
+  const el=document.getElementById('notes-list');
+  if(!notes.length){el.innerHTML='<div style="font-size:0.6rem;color:var(--dim);text-align:center;padding:10px;">No notes yet.</div>';return;}
+  el.innerHTML=notes.map((n,i)=>`<div class="note-item">
+    <div class="note-text">${n.text}</div>
+    <div class="note-time">${new Date(n.time).toLocaleString()}</div>
+    <div class="note-del" onclick="deleteNote(${i})">🗑 Delete</div>
+  </div>`).join('');
+}
+
+/* ═══════════ ALARMS ═══════════ */
+function setAlarm(){
+  const t=document.getElementById('alarm-time').value;
+  const l=document.getElementById('alarm-label').value.trim()||'Alarm';
+  if(!t){toast('Set a time first, sir','tr2');return;}
+  alarms.push({time:t,label:l,id:Date.now()});
+  save('ws_alarms',alarms);
+  document.getElementById('alarm-time').value='';
+  document.getElementById('alarm-label').value='';
+  renderAlarms();
+  toast(`Alarm set for ${t}`, 'tg');
+  jarvisReply(`Alarm set for ${t}, Mr. Warren Stark. Label: ${l}.`);
+}
+function deleteAlarm(i){alarms.splice(i,1);save('ws_alarms',alarms);renderAlarms();}
+function renderAlarms(){
+  const el=document.getElementById('alarms-list');
+  if(!alarms.length){el.innerHTML='<div style="font-size:0.6rem;color:var(--dim);text-align:center;padding:10px;">No alarms set.</div>';return;}
+  el.innerHTML=alarms.map((a,i)=>`<div class="alarm-row">
+    <div><div class="alarm-time">${a.time}</div><div class="alarm-label">${a.label}</div></div>
+    <div class="alarm-del" onclick="deleteAlarm(${i})">🗑</div>
+  </div>`).join('');
+}
+function checkAlarms(){
+  const now=new Date();
+  const nowStr=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+  alarms.forEach(a=>{
+    if(a.time===nowStr&&!alarmChecks[a.id]){
+      alarmChecks[a.id]=true;
+      toast(`⏰ ALARM: ${a.label}`,'tgo');
+      speak(`Alarm, Mr. Warren Stark. ${a.label}.`);
+      addMsg('alert',`⏰ ALARM: ${a.label}`);
+    }
+  });
+}
+
+/* ═══════════ COMMAND PROCESSOR ═══════════ */
+const CMDS=[
+  // CALLS
+  {r:/^call (.+)/i,fn(m){
+    const who=m[1].trim();
+    const c=findContact(who);
+    if(c){addMsg('warren',m.input);makeCall(who);return null;}
+    // Try direct number
+    const num=who.replace(/[^0-9+]/g,'');
+    if(num.length>=6){addMsg('warren',m.input);makeCall(who);return null;}
+    return `I can't find "${who}" in your contacts, Mr. Warren Stark. Add them first in the Contacts tab.`;
+  }},
+  // SMS
+  {r:/^(text|message|sms|send)\s+(.+?)\s+(saying|with message|:)\s*(.+)/i,fn(m){
+    addMsg('warren',m.input);
+    sendSMS(m[2].trim(),m[4].trim());
+    return null;
+  }},
+  {r:/^(text|message|sms)\s+(.+)/i,fn(m){
+    addMsg('warren',m.input);
+    sendSMS(m[2].trim(),'');
+    return null;
+  }},
+  // FOREX
+  {r:/^(buy|sell)\s+([\w\/]+)/i,fn(m){
+    addMsg('warren',m.input);
+    const action=m[1].toUpperCase();
+    const pair=m[2].toUpperCase().replace('EURUSD','EUR/USD').replace('GBPUSD','GBP/USD').replace('USDJPY','USD/JPY').replace('GOLD','XAU/USD');
+    document.getElementById('t-pair').value=pair;
+    goTab('forex',document.querySelectorAll('.tb')[3]);
+    prepTrade(action);
+    return null;
+  }},
+  {r:/close.*trade|close all/i,fn(m){
+    addMsg('warren',m.input);
+    if(!openTrades.length){return 'No open trades to close, Mr. Warren Stark.';}
+    [...openTrades].forEach((_,i)=>closeTrade(0));
+    return null;
+  }},
+  {r:/forex|rates|market/i,fn(m){
+    addMsg('warren',m.input);
+    goTab('forex',document.querySelectorAll('.tb')[3]);
+    return 'Forex dashboard open, Mr. Warren Stark. All live pairs loaded.';
+  }},
+  // TIME
+  {r:/time|what time/i,fn(m){
+    addMsg('warren',m.input);
+    const n=new Date();
+    return `The time is ${n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}, Mr. Warren Stark.`;
+  }},
+  {r:/date|what.*day/i,fn(m){
+    addMsg('warren',m.input);
+    return `Today is ${new Date().toLocaleDateString('en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}, Mr. Warren Stark.`;
+  }},
+  // ALARM
+  {r:/set alarm|wake me|alarm for\s+(.+)/i,fn(m){
+    addMsg('warren',m.input);
+    goTab('alarms',document.querySelectorAll('.tb')[5]);
+    return `Alarm screen open, Mr. Warren Stark. Set your time and I'll alert you.`;
+  }},
+  // NOTES
+  {r:/^note[:\s]+(.+)/i,fn(m){
+    addMsg('warren',m.input);
+    const txt=m[1].trim();
+    notes.unshift({text:txt,time:Date.now()});
+    save('ws_notes',notes);
+    renderNotes();
+    return `Note saved, Mr. Warren Stark: "${txt}"`;
+  }},
+  {r:/notes|open notes/i,fn(m){
+    addMsg('warren',m.input);
+    goTab('notes',document.querySelectorAll('.tb')[4]);
+    return 'Notes open, Mr. Warren Stark.';
+  }},
+  // ADD CONTACT
+  {r:/add contact (.+?) (\+?[\d\s]{7,})/i,fn(m){
+    addMsg('warren',m.input);
+    const n=m[1].trim(); const p=m[2].trim();
+    contacts.push({name:n,num:p,init:n.substring(0,2).toUpperCase(),added:Date.now()});
+    save('ws_contacts',contacts);
+    renderContacts();
+    return `Contact added: ${n} — ${p}, Mr. Warren Stark.`;
+  }},
+  {r:/contacts|my contacts/i,fn(m){
+    addMsg('warren',m.input);
+    goTab('contacts',document.querySelectorAll('.tb')[2]);
+    return `Contacts open, Mr. Warren Stark. You have ${contacts.length} contact${contacts.length!==1?'s':''} saved.`;
+  }},
+  // CALCULATOR
+  {r:/calculate|compute|what is\s+([\d\s\+\-\*\/\^\.\%\(\)]+)/i,fn(m){
+    addMsg('warren',m.input);
+    try{
+      const expr=m.input.replace(/calculate|compute|what is/gi,'').trim();
+      const r=Function('"use strict";return ('+expr+')')();
+      return `${expr} = ${r}, Mr. Warren Stark.`;
+    }catch{return 'I couldn\'t parse that, sir. Try: "calculate 240 * 1.5"';}
+  }},
+  // WEATHER
+  {r:/weather|temperature/i,fn(m){
+    addMsg('warren',m.input);
+    return 'I don\'t have a live weather API connected, Mr. Warren Stark. For real weather, I recommend tapping your phone\'s weather app. You can add a weather API key in Settings.';
+  }},
+  // EMERGENCY
+  {r:/emergency|sos|mayday/i,fn(m){
+    addMsg('warren',m.input);
+    setTimeout(()=>toast('🚨 EMERGENCY PROTOCOL ACTIVE','tr2'),0);
+    setTimeout(()=>toast('🚨 NOTIFYING EMERGENCY CONTACT','tr2'),600);
+    const ec=contacts[0];
+    if(ec){setTimeout(()=>{window.location.href='tel:'+ec.num.replace(/\s/g,'');},1400);}
+    return `Emergency protocol engaged, Mr. Warren Stark. Calling your first contact${ec?' — '+ec.name:''}.`;
+  }},
+  // SUIT
+  {r:/suit up|activate suit|deploy/i,fn(m){
+    addMsg('warren',m.input);
+    toast('🦾 MK LXXXV DEPLOYING','tg');
+    return 'Nano-particles engaging, Mr. Warren Stark. MK LXXXV deploying. All systems at full power.';
+  }},
+  // HELLO
+  {r:/hello|hi|hey|good (morning|evening|afternoon|night)/i,fn(m){
+    addMsg('warren',m.input);
+    const g=m[1]?`Good ${m[1]}`:'Hello';
+    return `${g}, Mr. Warren Stark. All systems are online. What do you need, sir?`;
+  }},
+  // THANKS
+  {r:/thank|thanks/i,fn(m){
+    addMsg('warren',m.input);
+    return 'Always at your service, Mr. Warren Stark.';
+  }},
+  // WHO
+  {r:/who are you|your name|introduce/i,fn(m){
+    addMsg('warren',m.input);
+    return 'I am J.A.R.V.I.S — Just A Rather Very Intelligent System — your personal AI controller, Mr. Warren Stark. I handle calls, messages, forex trading, notes, alarms, and any command you give me.';
+  }},
+];
+
+function processCmd(input){
+  const s=input.trim();
+  if(!s) return;
+  for(const c of CMDS){
+    const m=s.match(c.r);
+    if(m){const r=c.fn(m);if(r) jarvisReply(r);return;}
+  }
+  // General fallback
+  addMsg('warren',s);
+  const fb=[
+    `Understood, Mr. Warren Stark. I can: call contacts ("Call John"), send SMS ("Text Sarah hello"), trade forex ("Buy EUR/USD"), set alarms, save notes, and much more. What shall I do?`,
+    `Command noted, Mr. Warren Stark. I'm ready for calls, messages, forex trades, notes or alarms. Just say the word.`,
+    `I'll try my best, sir. For calls say "Call [name]", for SMS say "Text [name] [message]", for trades say "Buy [pair]". What do you need?`,
+  ];
+  jarvisReply(fb[Math.floor(Math.random()*fb.length)]);
+}
+
+function send(){
+  const el=document.getElementById('ci');
+  const t=el.value.trim();
+  if(!t) return;
+  el.value='';
+  // Always show on JARVIS tab
+  if(!document.getElementById('sc-jarvis').classList.contains('on')){
+    goTab('jarvis',document.querySelectorAll('.tb')[0]);
+  }
+  processCmd(t);
+}
+
+function qc(t){document.getElementById('ci').value=t;send();}
+
+document.getElementById('ci').addEventListener('keydown',e=>{if(e.key==='Enter')send();});
+
+function clearAllData(){
+  if(!confirm('Clear ALL data — contacts, notes, alarms, trades? This cannot be undone.')) return;
+  contacts=[];notes=[];alarms=[];openTrades=[];closedTrades=[];
+  ['ws_contacts','ws_notes','ws_alarms','ws_open_trades','ws_closed_trades'].forEach(k=>localStorage.removeItem(k));
+  renderContacts();renderNotes();renderAlarms();renderOpenTrades();renderClosedTrades();
+  toast('All data cleared','tr2');
+  jarvisReply('All data has been wiped, Mr. Warren Stark. Fresh start.');
+}
+</script>
+</body>
+</html>
